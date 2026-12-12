@@ -1,0 +1,46 @@
+import { useMemo, useState, type CSSProperties } from "react";
+import { Link } from "wouter";
+import { ArrowRight, ArrowUpRight, Check, Hammer, Phone, ShieldCheck } from "lucide-react";
+import { useListProjects, useListServices } from "@workspace/api-client-react";
+import type { ProjectPost, ServiceTrade } from "@workspace/api-client-react";
+import { asset, EmptyState, LoadError, LoadingCards, QuoteForm, SectionLabel } from "../components/Site";
+
+const filters = ["All", "Indoor", "Outdoor", "Structural"];
+const steps = [
+  ["01", "Listen & plan", "We hear what matters, walk the site and shape a clear scope around your vision and budget."],
+  ["02", "Quote & prepare", "A considered quote, agreed materials and a schedule that gets the moving parts aligned."],
+  ["03", "Build with care", "Your dedicated team coordinates the work and keeps you updated as your home takes shape."],
+  ["04", "Walk through", "We check the details together and make sure the finished work feels right at home."],
+];
+const reasons = ["Quality workmanship", "Competitive pricing", "Premium quality materials", "Previous job references available", "Complete solutions from start to finish", "We work with your budget"];
+const imageForProject = (project: ProjectPost) => {
+  const key = `${project.slug} ${project.title} ${project.suburb}`.toLowerCase();
+  if (key.includes("apple") || key.includes("kitchen")) return asset("perth-kitchen.jpg");
+  if (key.includes("cottesloe") || key.includes("pool") || key.includes("deck")) return asset("perth-pool-deck.jpg");
+  if (key.includes("subiaco") || key.includes("driveway")) return asset("perth-driveway.jpg");
+  return project.imageUrl || asset("perth-hero.jpg");
+};
+
+export default function Home() {
+  const [filter, setFilter] = useState("All");
+  const services = useListServices();
+  const projects = useListProjects();
+  const visible = useMemo(() => (services.data ?? []).filter((trade: ServiceTrade) => filter === "All" || trade.group === filter), [services.data, filter]);
+  const featured = (projects.data ?? []).filter((project: ProjectPost) => project.featured).slice(0, 3);
+  return <main>
+    <section className="hero" style={{ "--hero-image": `url("${asset("perth-hero.jpg")}")` } as CSSProperties}><div className="wrap"><div className="hero-content"><SectionLabel>Perth homes, made more yours</SectionLabel><h1>You dream it.<br/><em>We build it.</em></h1><p>From the first site measure to the final detail, one local team brings your home transformation together — inside, outside, and everything in between.</p><div className="hero-buttons"><Link className="button" href="/contact">Start your project <ArrowRight size={15}/></Link><a className="textlink" href="tel:0426058700"><Phone size={14}/> Harsh · 0426 058 700</a></div></div></div><span className="hero-index">01 — 04 &nbsp; / &nbsp; BUILT IN PERTH</span><div className="proofbar"><div className="wrap proof"><div className="prooflead">A better build<br/>starts with a good team.</div><div className="proofitem"><Check size={15}/> Start-to-finish delivery</div><div className="proofitem"><Check size={15}/> Quality, without compromise</div><div className="proofitem"><Check size={15}/> Clear, personal communication</div></div></div></section>
+    <section className="section intro"><div className="wrap intro-grid"><div><SectionLabel>More than a builder</SectionLabel><h2>One team. Every<br/>part of <span>the picture.</span></h2></div><div><p className="intro-copy">A kitchen that finally works for your family. A limestone wall that gives the garden its shape. A poolside deck made for long Perth afternoons. NOVA brings the people, materials and know-how together to make the whole project feel simpler.</p><Link className="inline-link" href="/services">Meet your all-in-one team <ArrowRight size={14}/></Link></div></div></section>
+    <section className="section services-section" id="services"><div className="wrap"><div className="section-head"><div><SectionLabel>Ten core trades, one point of contact</SectionLabel><h2>Good work runs<br/>right through.</h2></div><p>Less coordinating. More care in the details. Choose a trade to see the services that can bring your plans to life.</p></div>
+      <div className="filter" role="group" aria-label="Filter services">{filters.map((item) => <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)} aria-pressed={filter === item} data-testid={`button-filter-${item.toLowerCase()}`}>{item === "All" ? "All trades" : item === "Indoor" ? "Inside" : item === "Outdoor" ? "Outside" : item}</button>)}</div>
+      {services.isLoading ? <LoadingCards count={4}/> : services.isError ? <LoadError title="services" retry={() => void services.refetch()}/> : visible.length ? <div className="trade-grid">{visible.map((trade: ServiceTrade) => <article className="trade" key={trade.id} data-testid={`card-trade-${trade.slug}`}><span className="trade-num">{trade.number}</span><div><h3>{trade.name}</h3><p>{trade.summary}</p></div><Link href={`/contact?service=${encodeURIComponent(trade.name)}`} aria-label={`Request a quote for ${trade.name}`}><ArrowUpRight size={17}/></Link></article>)}</div> : <EmptyState title="No trades in this group" body="Try another filter to explore NOVA’s core services."/>}
+      <div style={{ marginTop: 30 }}><Link className="inline-link" href="/services">Explore all services <ArrowRight size={14}/></Link></div>
+    </div></section>
+    <section className="feature"><div className="feature-image" role="img" aria-label="Poolside composite decking beside a limestone retaining wall" style={{ backgroundImage: `url("${asset("perth-pool-deck.jpg")}")` }}/><div className="feature-copy"><SectionLabel>The NOVA difference</SectionLabel><h2>Thoughtful from<br/>ground to gathering.</h2><p>Our best work is the kind that feels like it always belonged. We look at the full picture — the structure underneath, the finish you touch, and the way you want to live in it.</p><div className="feature-list"><span><Hammer size={14}/> Skilled local trades</span><span><ShieldCheck size={14}/> Materials we trust</span></div><Link className="inline-link" href="/contact" style={{ color: "#f4efe6", alignSelf: "flex-start" }}>Tell us what you're planning <ArrowRight size={14}/></Link></div></section>
+    <section className="section process"><div className="wrap"><div className="process-head"><div><SectionLabel>A clear path from here</SectionLabel><h2>Your project, in<br/>good hands.</h2></div><p>We keep the process personal and practical. You’ll know what’s next, who’s on site, and how each part fits the bigger plan.</p></div><div className="steps">{steps.map(([num, title, text]) => <article className="step" key={num}><span className="stepnum">{num}</span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
+    <section className="section blog"><div className="wrap"><div className="blog-top"><div><SectionLabel>From the project journal</SectionLabel><h2>Made here, in Perth.</h2></div><Link className="inline-link" href="/blog">Explore project stories <ArrowRight size={14}/></Link></div>
+      {projects.isLoading ? <LoadingCards/> : projects.isError ? <LoadError title="project stories" retry={() => void projects.refetch()}/> : featured.length ? <div className="stories">{featured.map((project) => <article className="story" key={project.id}><Link href={`/blog/${project.slug}`} aria-label={`Read about ${project.title}`}><div className="story-image"><img src={imageForProject(project)} alt={project.category || project.title}/><span className="tag">{project.suburb}</span></div><div className="story-meta">PROJECT {project.number} &nbsp; / &nbsp; {project.category.toUpperCase()}</div><h3>{project.title}</h3><p>{project.excerpt}</p><span className="read-link">Read the story <ArrowRight size={13}/></span></Link></article>)}</div> : <EmptyState title="Project stories are on the way" body="Check back soon to see recent transformations across Perth."/>}
+    </div></section>
+    <section className="section why"><div className="wrap why-row"><div><SectionLabel>Why NOVA</SectionLabel><h2>Good people.<br/>Good work.<br/>No loose ends.</h2><p>We care about what you’re building and how it feels to get there. Straight conversations, capable hands and a finish you’ll be proud to come home to.</p></div><div className="reasons">{reasons.map((reason) => <div className="reason" key={reason}><Check size={15}/>{reason}</div>)}</div></div></section>
+    <section className="section contact" id="contact"><div className="wrap contact-grid"><div><SectionLabel>Let's make a start</SectionLabel><h2>Tell us what<br/>you have in mind.</h2><p className="contact-copy">A quick conversation is a good place to begin. Share a little about your project and our Perth team will be in touch.</p><div className="direct"><a href="tel:0414500006"><Phone size={15}/> Yash · 0414 500 006</a><a href="tel:0426058700"><Phone size={15}/> Harsh · 0426 058 700</a></div><div className="contact-meta">info@novabuildingsolutions.com.au<br/>www.novabuildingsolutions.com.au<br/>Serving Perth &amp; Western Australia</div></div><QuoteForm/></div></section>
+  </main>;
+}

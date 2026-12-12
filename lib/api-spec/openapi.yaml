@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for NOVA Building Solutions
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: services
+    description: Core trade services
+  - name: projects
+    description: Project blog case studies
+  - name: enquiries
+    description: Quote enquiries
 paths:
   /healthz:
     get:
@@ -24,6 +30,113 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all core trade services
+      parameters:
+        - name: group
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [Indoor, Outdoor, Structural]
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceTrade"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List project blog case studies
+      parameters:
+        - name: trade
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of project blog posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectPost"
+
+  /projects/{slug}:
+    get:
+      operationId: getProjectBySlug
+      tags: [projects]
+      summary: Get a single project blog post by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project post detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectPost"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /enquiries:
+    get:
+      operationId: listEnquiries
+      tags: [enquiries]
+      summary: List submitted quote enquiries
+      responses:
+        "200":
+          description: List of enquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Enquiry"
+    post:
+      operationId: createEnquiry
+      tags: [enquiries]
+      summary: Submit a new quote enquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnquiryInput"
+      responses:
+        "201":
+          description: Enquiry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enquiry"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +147,150 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    ServiceTrade:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        group:
+          type: string
+          enum: [Indoor, Outdoor, Structural]
+        summary:
+          type: string
+        subServices:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: string
+      required:
+        - id
+        - number
+        - slug
+        - name
+        - group
+        - summary
+        - subServices
+        - imageUrl
+
+    ProjectPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+        suburb:
+          type: string
+        category:
+          type: string
+        excerpt:
+          type: string
+        body:
+          type: string
+        tradesUsed:
+          type: array
+          items:
+            type: string
+        duration:
+          type: string
+        completedAt:
+          type: string
+        imageUrl:
+          type: string
+        featured:
+          type: boolean
+      required:
+        - id
+        - number
+        - slug
+        - title
+        - suburb
+        - category
+        - excerpt
+        - body
+        - tradesUsed
+        - duration
+        - completedAt
+        - imageUrl
+        - featured
+
+    Enquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+        referenceCode:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        suburb:
+          type: string
+        serviceNeeded:
+          type: string
+        details:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - referenceCode
+        - name
+        - phone
+        - email
+        - suburb
+        - serviceNeeded
+        - details
+        - status
+        - createdAt
+
+    EnquiryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+        phone:
+          type: string
+          minLength: 6
+        email:
+          type: ["string", "null"]
+        suburb:
+          type: string
+          minLength: 2
+        serviceNeeded:
+          type: string
+          minLength: 2
+        details:
+          type: string
+          minLength: 5
+      required:
+        - name
+        - phone
+        - suburb
+        - serviceNeeded
+        - details
