@@ -3,5 +3,6 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/nova-home/ObsidianAtelier.tsx": () => import("../components/mockups/nova-home/ObsidianAtelier.tsx"),
   "./components/mockups/nova-home/PerthCraftsman.tsx": () => import("../components/mockups/nova-home/PerthCraftsman.tsx"),
+  "./components/mockups/nova-home/PerthCraftsmanDark.tsx": () => import("../components/mockups/nova-home/PerthCraftsmanDark.tsx"),
   "./components/mockups/nova-home/SwissEditorial.tsx": () => import("../components/mockups/nova-home/SwissEditorial.tsx")
 };
