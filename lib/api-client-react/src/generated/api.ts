@@ -304,6 +304,107 @@ export function useListServices<TData = Awaited<ReturnType<typeof listServices>>
 
 
 
+export const getGetServiceBySlugUrl = (slug: string,) => {
+
+
+
+
+  return `/api/services/${slug}`
+}
+
+/**
+ * @summary Get a single core trade service by slug
+ */
+export const getServiceBySlug = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<ServiceTrade> => {
+
+  return customFetch<ServiceTrade>(getGetServiceBySlugUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetServiceBySlugQueryKey = (slug: string,) => {
+    return [
+    `/api/services/${slug}`
+    ] as const;
+    }
+
+
+export const getGetServiceBySlugQueryOptions = <TData = Awaited<ReturnType<typeof getServiceBySlug>>, TError = ErrorType<ErrorResponse>>(slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceBySlug>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetServiceBySlugQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getServiceBySlug>>> = ({ signal }) => getServiceBySlug(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getServiceBySlug>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetServiceBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof getServiceBySlug>>>
+export type GetServiceBySlugQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary Get a single core trade service by slug */
+export function useGetServiceBySlug<TData = Awaited<ReturnType<typeof getServiceBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceBySlug>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getServiceBySlug>>,
+          TError,
+          Awaited<ReturnType<typeof getServiceBySlug>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a single core trade service by slug */
+export function useGetServiceBySlug<TData = Awaited<ReturnType<typeof getServiceBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceBySlug>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getServiceBySlug>>,
+          TError,
+          Awaited<ReturnType<typeof getServiceBySlug>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a single core trade service by slug */
+export function useGetServiceBySlug<TData = Awaited<ReturnType<typeof getServiceBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceBySlug>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get a single core trade service by slug */
+export function useGetServiceBySlug<TData = Awaited<ReturnType<typeof getServiceBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getServiceBySlug>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetServiceBySlugQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListProjectsUrl = (params?: ListProjectsParams,) => {
   const normalizedParams = new URLSearchParams();
 

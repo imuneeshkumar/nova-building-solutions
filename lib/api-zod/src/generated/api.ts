@@ -38,6 +38,25 @@ export const ListServicesResponse = zod.array(ListServicesResponseItem)
 
 
 /**
+ * @summary Get a single core trade service by slug
+ */
+export const GetServiceBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetServiceBySlugResponse = zod.object({
+  "id": zod.int(),
+  "number": zod.string(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "group": zod.enum(['Indoor', 'Outdoor', 'Structural']),
+  "summary": zod.string(),
+  "subServices": zod.array(zod.string()),
+  "imageUrl": zod.string()
+})
+
+
+/**
  * @summary List project blog case studies
  */
 export const ListProjectsQueryParams = zod.object({

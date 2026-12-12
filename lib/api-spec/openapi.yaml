@@ -53,6 +53,31 @@ paths:
                 items:
                   $ref: "#/components/schemas/ServiceTrade"
 
+  /services/{slug}:
+    get:
+      operationId: getServiceBySlug
+      tags: [services]
+      summary: Get a single core trade service by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Service trade detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceTrade"
+        "404":
+          description: Service not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /projects:
     get:
       operationId: listProjects
