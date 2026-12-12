@@ -44,6 +44,7 @@ export default function Home() {
   const [filter, setFilter] = useState("All");
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const services = useListServices();
   const projects = useListProjects();
 
@@ -55,6 +56,24 @@ export default function Home() {
     return () => window.clearInterval(id);
   }, [paused]);
 
+  const handleTouchStart = (event: React.TouchEvent) => {
+    setTouchStartX(event.touches[0]?.clientX ?? null);
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    if (touchStartX === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX;
+    const delta = endX - touchStartX;
+    if (Math.abs(delta) > 45) {
+      setActiveSlide((prev) =>
+        delta < 0
+          ? (prev + 1) % heroSlides.length
+          : (prev - 1 + heroSlides.length) % heroSlides.length,
+      );
+    }
+    setTouchStartX(null);
+  };
+
   const visible = useMemo(
     () => (services.data ?? []).filter((trade: ServiceTrade) => filter === "All" || trade.group === filter),
     [services.data, filter],
@@ -64,8 +83,10 @@ export default function Home() {
   return <main>
     <section
       className="hero"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") setPaused(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") setPaused(false); }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       <div className="hero-carousel" aria-hidden="true">
         <div
