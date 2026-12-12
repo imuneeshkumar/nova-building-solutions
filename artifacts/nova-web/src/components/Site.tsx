@@ -26,8 +26,10 @@ const MEGA_GROUPS: Array<{ key: "Indoor" | "Structural" | "Outdoor"; label: stri
 export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) {
   const [open, setOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [callOpen, setCallOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const closeTimer = useRef<number | null>(null);
+  const callTimer = useRef<number | null>(null);
   const [location] = useLocation();
   const { data: servicesData } = useListServices();
 
@@ -44,6 +46,7 @@ export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) 
       window.clearTimeout(closeTimer.current);
       closeTimer.current = null;
     }
+    setCallOpen(false);
     setMegaOpen(true);
   };
 
@@ -52,23 +55,40 @@ export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) 
     closeTimer.current = window.setTimeout(() => setMegaOpen(false), 140);
   };
 
+  const openCall = () => {
+    if (callTimer.current) {
+      window.clearTimeout(callTimer.current);
+      callTimer.current = null;
+    }
+    setMegaOpen(false);
+    setCallOpen(true);
+  };
+
+  const scheduleCloseCall = () => {
+    if (callTimer.current) window.clearTimeout(callTimer.current);
+    callTimer.current = window.setTimeout(() => setCallOpen(false), 140);
+  };
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
         setMegaOpen(false);
+        setCallOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      if (callTimer.current) window.clearTimeout(callTimer.current);
     };
   }, []);
 
   useEffect(() => {
     setOpen(false);
     setMegaOpen(false);
+    setCallOpen(false);
   }, [location]);
 
   const themeControl = (mobile = false) => (
@@ -165,12 +185,51 @@ export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) 
           <a href="tel:0414500006" className="mobile-theme">
             Call Yash <span>0414 500 006</span>
           </a>
+          <a href="tel:0426058700" className="mobile-theme">
+            Call Harsh <span>0426 058 700</span>
+          </a>
         </nav>
 
         <div className="actions">
-          <a className="call-link" href="tel:0414500006" data-testid="link-call-yash">
-            <Phone size={14} /> Call Yash
-          </a>
+          <div
+            className="call-dropdown-wrap"
+            onMouseEnter={openCall}
+            onMouseLeave={scheduleCloseCall}
+          >
+            <button
+              type="button"
+              className={`call-link ${callOpen ? "call-active" : ""}`}
+              onClick={() => setCallOpen((v) => !v)}
+              aria-expanded={callOpen}
+              aria-haspopup="menu"
+              data-testid="button-call-us"
+            >
+              <Phone size={14} /> Call Us <ChevronDown size={13} className={`nav-chevron ${callOpen ? "rotated" : ""}`} />
+            </button>
+            <AnimatePresence>
+              {callOpen && (
+                <motion.div
+                  className="call-popover"
+                  role="menu"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  data-testid="popover-call-us"
+                >
+                  <div className="call-popover-title">Speak with our Perth team</div>
+                  <a href="tel:0414500006" className="call-popover-item" role="menuitem">
+                    <span className="call-popover-name">Yash</span>
+                    <span className="call-popover-num">0414 500 006</span>
+                  </a>
+                  <a href="tel:0426058700" className="call-popover-item" role="menuitem">
+                    <span className="call-popover-name">Harsh</span>
+                    <span className="call-popover-num">0426 058 700</span>
+                  </a>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           {themeControl()}
           <Link href="/contact" className="quote-link" data-testid="link-header-quote">
             Request a quote <ArrowRight size={14} />

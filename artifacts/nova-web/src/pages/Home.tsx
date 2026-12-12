@@ -57,7 +57,7 @@ export default function Home() {
           </motion.p>
           <motion.div className="hero-buttons" variants={fadeUp} initial="hidden" animate="visible" custom={0.34}>
             <Link className="button" href="/contact">Start your project <ArrowRight size={15} /></Link>
-            <a className="textlink" href="tel:0426058700"><Phone size={14} /> Harsh · 0426 058 700</a>
+            <a className="textlink" href="#contact"><Phone size={14} /> Talk to our team</a>
           </motion.div>
         </div>
       </div>

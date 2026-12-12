@@ -134,8 +134,8 @@ export default function ServiceDetail() {
               <a className="button" href="#service-quote">
                 Request a quote for {service.name} <ArrowRight size={15} />
               </a>
-              <a className="textlink" href="tel:0414500006">
-                <Phone size={14} /> Yash · 0414 500 006
+              <a className="textlink" href="#service-quote">
+                <Phone size={14} /> Call our Perth team
               </a>
             </div>
           </motion.div>
