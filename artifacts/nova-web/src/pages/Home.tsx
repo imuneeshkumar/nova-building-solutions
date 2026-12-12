@@ -1,10 +1,18 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Hammer, Phone, ShieldCheck } from "lucide-react";
 import { useListProjects, useListServices } from "@workspace/api-client-react";
 import type { ProjectPost, ServiceTrade } from "@workspace/api-client-react";
 import { asset, EmptyState, LoadError, LoadingCards, QuoteForm, SectionLabel } from "../components/Site";
+
+const heroSlides = [
+  { file: "perth-hero.jpg", label: "Alfresco & Exterior Render" },
+  { file: "perth-kitchen.jpg", label: "Custom Kitchen & Hybrid Flooring" },
+  { file: "perth-pool-deck.jpg", label: "Poolside Decking & Limestone" },
+  { file: "perth-driveway.jpg", label: "Exposed Aggregate & Front Yard" },
+  { file: "perth-bathroom.jpg", label: "Luxury Bathroom & Tiling" },
+];
 
 const filters = ["All", "Indoor", "Outdoor", "Structural"];
 const steps = [
@@ -34,8 +42,19 @@ const fadeUp = {
 
 export default function Home() {
   const [filter, setFilter] = useState("All");
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
   const services = useListServices();
   const projects = useListProjects();
+
+  useEffect(() => {
+    if (paused) return;
+    const id = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [paused]);
+
   const visible = useMemo(
     () => (services.data ?? []).filter((trade: ServiceTrade) => filter === "All" || trade.group === filter),
     [services.data, filter],
@@ -43,7 +62,25 @@ export default function Home() {
   const featured = (projects.data ?? []).filter((project: ProjectPost) => project.featured).slice(0, 3);
 
   return <main>
-    <section className="hero" style={{ "--hero-image": `url("${asset("perth-hero.jpg")}")` } as CSSProperties}>
+    <section
+      className="hero"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="hero-carousel" aria-hidden="true">
+        <div
+          className="hero-track"
+          style={{ transform: `translate3d(-${activeSlide * 100}%, 0, 0)` }}
+        >
+          {heroSlides.map((slide) => (
+            <div className="hero-slide" key={slide.file}>
+              <img src={asset(slide.file)} alt={slide.label} />
+            </div>
+          ))}
+        </div>
+        <div className="hero-scrim" />
+      </div>
+
       <div className="wrap">
         <div className="hero-content">
           <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0.05}>
@@ -61,14 +98,26 @@ export default function Home() {
           </motion.div>
         </div>
       </div>
-      <motion.span
-        className="hero-index"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, delay: 0.45 }}
-      >
-        01 — 04 &nbsp; / &nbsp; BUILT IN PERTH
-      </motion.span>
+
+      <div className="hero-controls" aria-label="Hero showcase slides">
+        <span className="hero-slide-caption">
+          {String(activeSlide + 1).padStart(2, "0")} — {String(heroSlides.length).padStart(2, "0")} &nbsp; / &nbsp; {heroSlides[activeSlide].label.toUpperCase()}
+        </span>
+        <div className="hero-dots" role="tablist">
+          {heroSlides.map((slide, idx) => (
+            <button
+              key={slide.file}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeSlide}
+              aria-label={`Show slide ${idx + 1}: ${slide.label}`}
+              className={`hero-dot ${idx === activeSlide ? "active" : ""}`}
+              onClick={() => setActiveSlide(idx)}
+            />
+          ))}
+        </div>
+      </div>
+
       <motion.div
         className="proofbar"
         initial={{ opacity: 0, y: 18 }}
