@@ -85,7 +85,8 @@
 .trade-interactive:before { content:""; position:absolute; top:0; left:0; bottom:0; width:3px; background:var(--gold); transform:scaleY(0); transform-origin:top; transition:transform .28s cubic-bezier(.22,1,.36,1); }
 .trade-interactive:hover, .trade-interactive:focus-visible { background:color-mix(in srgb,var(--gold) 15%,var(--sand)); border-color:var(--gold); box-shadow:0 16px 36px -14px color-mix(in srgb,var(--gold) 45%,transparent), inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent); transform:translateY(-3px); outline:none; }
 .trade-interactive:hover:before, .trade-interactive:focus-visible:before { transform:scaleY(1); }
-.trade-num { width:34px; height:28px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line)); transition:background .25s ease, color .25s ease, border-color .25s ease; }
+.trade-num { min-width:34px; width:fit-content; min-height:28px; padding:3px 10px; margin-bottom:8px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; letter-spacing:.06em; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line)); transition:background .25s ease, color .25s ease, border-color .25s ease; }
+.trade .trade-num { margin-bottom:0; padding:0 8px; }
 .trade-interactive:hover .trade-num, .trade-interactive:focus-visible .trade-num { background:var(--gold); color:#191a18; border-color:var(--gold); }
 .trade-heading-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
 .trade h3 { font-size:17px; font-weight:500; margin:0; transition:color .22s ease; }
