@@ -256,7 +256,7 @@ export function Footer({ dark }: { dark: boolean }) {
     <div className="footlinks"><Link href="/services">Services</Link><Link href="/blog">Project Blog</Link><Link href="/contact">Contact</Link><a href="mailto:info@novabuildingsolutions.com.au">Email NOVA</a></div>
     <a className="backtop" href="#top" aria-label="Back to top" data-testid="link-back-to-top"><ArrowUpRight size={16} /></a>
     <span className="sr-only">{dark ? "Dark" : "Light"} theme</span>
-  </div></footer>;
+  </div><div className="wrap footcredit">This website is designed and maintained by <a href="https://www.midlandcomputers.com.au" target="_blank" rel="noopener noreferrer">Midland Computers</a></div></footer>;
 }
 
 export function PageFrame({ children, dark, toggle }: { children: ReactNode; dark: boolean; toggle: () => void }) {
