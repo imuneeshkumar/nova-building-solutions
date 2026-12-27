@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "28yKoWN-hszQUTwwfVbDo"
+uri = "file://exports/social-media/nova-social-media.zip"
+type = "unspecified"
+title = "NOVA social media pack"
+description = "Nine images with the NOVA logo for Facebook, Instagram, LinkedIn, X, YouTube and Google Business"
+logical_id = "9dd5b863-0d53-4a68-85cd-b08311b7f426"
+content_hash = "sha256:1ac9b9d981594024d1425e5becf78fd9eb945aa86360f09698baba7b76768ea8"
+size = 2522353
+mtime_ms = 1798360731073
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:57230709-f5ef-4f47-9bcf-1d53dea75f2d/9dd5b863-0d53-4a68-85cd-b08311b7f426/74fdb355-bc60-4dbe-9b40-99f288604431"
+storage_version_token = "1798360745151451"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "vFH8NlJ-DH92kdJbIMBXG"
+uri = "file://exports/social-media/preview-sheet.png"
+type = "image"
+title = "NOVA social media preview"
+description = "All nine images on one sheet"
+logical_id = "75cd787e-96e2-432a-b65c-5576a81cba99"
+content_hash = "sha256:ca17ddda9b0f0aeb159015fdcf4d8e8efae25f782f337894eb421c96113d13c1"
+size = 5292053
+mtime_ms = 1798360733169
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:57230709-f5ef-4f47-9bcf-1d53dea75f2d/75cd787e-96e2-432a-b65c-5576a81cba99/03afef87-fbe3-4b30-b69e-d57fc9c290b7"
+storage_version_token = "1798360745595206"
+content_type = "image/png"
