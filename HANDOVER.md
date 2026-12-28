@@ -88,7 +88,8 @@ After publishing, check the home page on a phone, `/blog`, a service page, `/api
 4. Project Blog redesign: three mockups exist in `artifacts/mockup-sandbox/src/components/mockups/nova-blog/` (Editorial Magazine, Architectural Portfolio, Split Case Dossier). The owner has not chosen.
 5. Blog stories (Applecross, Cottesloe, Subiaco, Claremont) were written as sample content. Confirm they are real jobs, or replace or remove them.
 6. Website photos are not confirmed NOVA jobs (at least the bathroom is AI-generated). Get real photos.
-7. No sitemap: `/sitemap.xml` returns the app's HTML.
+7. No sitemap: ~~`/sitemap.xml` returns the app's HTML.~~ DONE 28 Dec — the Worker generates `/sitemap.xml` from D1 (always current); robots.txt points to it.
+7a. Search Console: not yet set up — owner to verify the property (the Workspace domain verification may already cover it), then submit the sitemap.
 8. Optional, discussed only: password-protected blog admin with R2 photo uploads.
 9. Google Business Profile link (footer + mobile drawer, like Facebook/Instagram) once Google finishes verification — Instagram (@novabuildingperth) went live 28 Dec.
 10. Facebook advertising action plan agreed 28 Dec (not yet built): enquiry email notifications, privacy page, honeypot, /thank-you page, Meta Pixel + Conversions API via the Worker, UTM capture, per-service ad sets deep-linking to /contact?service=…
