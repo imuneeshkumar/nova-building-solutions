@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Facebook, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Facebook, Instagram, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { useCreateEnquiry, useListServices } from "@workspace/api-client-react";
 import type { Enquiry, EnquiryInput, ServiceTrade } from "@workspace/api-client-react";
 
@@ -198,6 +198,16 @@ export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) 
           >
             Facebook <Facebook size={17} aria-hidden />
           </a>
+          <a
+            href="https://www.instagram.com/novabuildingperth"
+            className="mobile-theme"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="NOVA Building Solutions on Instagram"
+            data-testid="link-mobile-instagram"
+          >
+            Instagram <Instagram size={17} aria-hidden />
+          </a>
         </nav>
 
         <div className="actions">
@@ -322,7 +332,7 @@ export function Footer({ dark }: { dark: boolean }) {
   return <footer className="footer"><div className="wrap footrow">
     <Link href="/" aria-label="NOVA homepage"><img className="footlogo" src={asset("nova-logo-dark-transparent.png")} alt="NOVA Building Solutions" /></Link>
     <span>NOVA BUILDING SOLUTIONS PTY LTD · ACN: 702 355 833</span>
-    <div className="footlinks"><Link href="/services">Services</Link><Link href="/blog">Project Blog</Link><Link href="/contact">Contact</Link><a href="mailto:info@novabuildingsolutions.com.au">Email NOVA</a><a href="https://www.facebook.com/NOVABuildingSolutionsPerth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Facebook" data-testid="link-facebook"><Facebook size={14} aria-hidden /> Facebook</a></div>
+    <div className="footlinks"><Link href="/services">Services</Link><Link href="/blog">Project Blog</Link><Link href="/contact">Contact</Link><a href="mailto:info@novabuildingsolutions.com.au">Email NOVA</a><a href="https://www.facebook.com/NOVABuildingSolutionsPerth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Facebook" data-testid="link-facebook"><Facebook size={14} aria-hidden /> Facebook</a><a href="https://www.instagram.com/novabuildingperth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Instagram" data-testid="link-instagram"><Instagram size={14} aria-hidden /> Instagram</a></div>
     <a className="backtop" href="#top" aria-label="Back to top" data-testid="link-back-to-top"><ArrowUpRight size={16} /></a>
     <span className="sr-only">{dark ? "Dark" : "Light"} theme</span>
   </div><div className="wrap footcredit">This website is designed and maintained by <a href="https://www.midlandcomputers.com.au" target="_blank" rel="noopener noreferrer">Midland Computers</a></div></footer>;
