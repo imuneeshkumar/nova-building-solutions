@@ -95,6 +95,7 @@ After publishing, check the home page on a phone, `/blog`, a service page, `/api
 10. Facebook advertising action plan agreed 28 Dec (not yet built): enquiry email notifications, privacy page, honeypot, /thank-you page, Meta Pixel + Conversions API via the Worker, UTM capture, per-service ad sets deep-linking to /contact?service=…
 
 ## 6a. Security state (28 Dec 2026)
+- Analytics: Google Tag Manager container **GTM-PBR52STP** embedded in index.html (proper GTM snippet, not the gtag paste). CSP allows googletagmanager + google-analytics + facebook/connect.facebook.net endpoints in BOTH `public/_headers` and worker.js SECURITY_HEADERS (Meta Pixel via GTM will pass when added).
 - Zone: Always Use HTTPS **on**, min TLS **1.2**; HTTP now redirects to HTTPS.
 - HSTS 6 months — set by the Worker + `public/_headers` (the zone-level HSTS API patch would not apply via the connector; the header has the same effect).
 - Security headers on every response: CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy. Static assets get them from `_headers` (because `run_worker_first` only covers `/api/*`); `/api/*` gets them from `json()` in the Worker.
