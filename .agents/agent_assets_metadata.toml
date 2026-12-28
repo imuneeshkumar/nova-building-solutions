@@ -28,3 +28,17 @@ mtime_ms = 1798360733169
 storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:57230709-f5ef-4f47-9bcf-1d53dea75f2d/75cd787e-96e2-432a-b65c-5576a81cba99/03afef87-fbe3-4b30-b69e-d57fc9c290b7"
 storage_version_token = "1798360745595206"
 content_type = "image/png"
+
+[[outputs]]
+id = "XeST-Uxx55jtCJBRZ4UaA"
+uri = "file://exports/handover/NOVA-HANDOVER.md"
+type = "text"
+title = "NOVA handover for Hermes Agent"
+description = "Now includes the credentials Hermes needs and how to create them"
+logical_id = "2a532605-ebfd-4d38-9e1d-d119a977849f"
+content_hash = "sha256:f1321a488165daffb318cf3e38b55a4bc315211009ed991e392260166465ef28"
+size = 7513
+mtime_ms = 1798451897100
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:57230709-f5ef-4f47-9bcf-1d53dea75f2d/2a532605-ebfd-4d38-9e1d-d119a977849f/32d2bf65-d668-46e6-86b7-32cdc27c7985"
+storage_version_token = "1798451898057457"
+content_type = "text/markdown"
