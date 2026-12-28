@@ -83,13 +83,22 @@ After publishing, check the home page on a phone, `/blog`, a service page, `/api
 
 ## 6. Open work
 1. Add email notification for new enquiries.
-2. Publish the unpublished changes, when approved.
-3. Favicon: the uploaded file was empty (0 bytes). Ask for it again. The site still uses the placeholder `favicon.svg`.
+2. ~~Publish the unpublished changes~~ (DONE 28 Dec evening — live site matches `main`).
+3. ~~Favicon~~ (DONE 28 Dec — real brand mark, N + gold roof on dark tile; files in `public/`, links in index.html; the mobile drawer also links Facebook now).
 4. Project Blog redesign: three mockups exist in `artifacts/mockup-sandbox/src/components/mockups/nova-blog/` (Editorial Magazine, Architectural Portfolio, Split Case Dossier). The owner has not chosen.
 5. Blog stories (Applecross, Cottesloe, Subiaco, Claremont) were written as sample content. Confirm they are real jobs, or replace or remove them.
 6. Website photos are not confirmed NOVA jobs (at least the bathroom is AI-generated). Get real photos.
 7. No sitemap: `/sitemap.xml` returns the app's HTML.
 8. Optional, discussed only: password-protected blog admin with R2 photo uploads.
+
+## 6a. Security state (28 Dec 2026)
+- Zone: Always Use HTTPS **on**, min TLS **1.2**; HTTP now redirects to HTTPS.
+- HSTS 6 months — set by the Worker + `public/_headers` (the zone-level HSTS API patch would not apply via the connector; the header has the same effect).
+- Security headers on every response: CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy. Static assets get them from `_headers` (because `run_worker_first` only covers `/api/*`); `/api/*` gets them from `json()` in the Worker.
+- DMARC: `p=quarantine; rua=mailto:info@novabuildingsolutions.com.au; pct=25` — ramped; raise pct toward 100 once email sending is confirmed clean, then consider p=reject. Reports land in the info@ mailbox.
+- Enquiry POST has length caps (400 on oversized fields). GET enquiries stays removed.
+- Bots: robots.txt allows everything — owner policy, bots may scan for AI training. Do not enable AI-bot blocking.
+- Repo audited: no secrets tracked, React renders D1 text safely (no dangerouslySetInnerHTML on data).
 
 ## 7. Credentials for Hermes
 No secret values are in this file. Create new ones for Hermes and put them in its secret store, not in this file or Git.
