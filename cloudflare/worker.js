@@ -6,9 +6,25 @@ function json(data, status = 200) {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
+      ...SECURITY_HEADERS,
     },
   });
 }
+
+/**
+ * Security headers applied to every response (API and static assets).
+ * HSTS is set here because the zone-level HSTS setting was not applied;
+ * the header has the same browser-enforced effect.
+ */
+const SECURITY_HEADERS = {
+  "Strict-Transport-Security": "max-age=15552000",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+};
 
 function mapService(row) {
   return {
@@ -76,6 +92,7 @@ export default {
             "Access-Control-Allow-Origin": "*",
             "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type",
+            ...SECURITY_HEADERS,
           },
         });
       }
@@ -145,6 +162,14 @@ export default {
             );
           }
 
+          // length caps: reject oversized submissions instead of storing them
+          if (
+            name.length > 200 || phone.length > 40 || (email && email.length > 254) || suburb.length > 100 ||
+            serviceNeeded.length > 200 || details.length > 5000
+          ) {
+            return json({ error: "One or more fields are too long. Please shorten your enquiry." }, 400);
+          }
+
           const referenceCode = generateReferenceCode();
           const createdAt = new Date().toISOString();
 
@@ -163,6 +188,15 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    const headers = new Headers(assetResponse.headers);
+    for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+      headers.set(key, value);
+    }
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers,
+    });
   },
 };

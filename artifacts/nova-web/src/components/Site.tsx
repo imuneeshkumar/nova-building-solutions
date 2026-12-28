@@ -188,6 +188,16 @@ export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) 
           <a href="tel:0426058700" className="mobile-theme">
             Call Harsh <span>0426 058 700</span>
           </a>
+          <a
+            href="https://www.facebook.com/NOVABuildingSolutionsPerth"
+            className="mobile-theme"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="NOVA Building Solutions on Facebook"
+            data-testid="link-mobile-facebook"
+          >
+            Facebook <Facebook size={17} aria-hidden />
+          </a>
         </nav>
 
         <div className="actions">
