@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { usePageMeta } from "../lib/seo";
 import { Link } from "wouter";
 import { ArrowRight, Check } from "lucide-react";
 import { useListServices } from "@workspace/api-client-react";
@@ -7,6 +8,10 @@ import { asset, EmptyState, LoadError, SectionLabel } from "../components/Site";
 
 const groups = ["All", "Indoor", "Outdoor", "Structural"];
 export default function Services() {
+  usePageMeta({
+    title: "Building & Renovation Services in Perth",
+    description: "Ten core trades under one roof: carpentry, concrete, patios and decking, fencing, plaster, painting, render, flooring, landscaping and earthworks across Perth.",
+  });
   const [group, setGroup] = useState("All");
   const query = useListServices();
   const services = useMemo(() => (query.data ?? []).filter((service: ServiceTrade) => group === "All" || service.group === group), [query.data, group]);

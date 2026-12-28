@@ -79,6 +79,86 @@ function generateReferenceCode() {
   return `NOVA-${hex}`;
 }
 
+const SITE_ORIGIN = "https://www.novabuildingsolutions.com.au";
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function absoluteImage(imageUrl) {
+  if (!imageUrl) return `${SITE_ORIGIN}/images/og-default.jpg`;
+  return imageUrl.startsWith("http") ? imageUrl : `${SITE_ORIGIN}${imageUrl}`;
+}
+
+/**
+ * Rewrites the head of the SPA's index.html with per-page title,
+ * description and Open Graph/Twitter tags so that crawlers which do not
+ * execute JavaScript (Facebook, WhatsApp, messaging apps) still see the
+ * right card for /services/:slug and /blog/:slug.
+ */
+function injectMeta(html, meta) {
+  const title = escapeHtml(meta.title);
+  const desc = escapeHtml(meta.description);
+  const image = absoluteImage(meta.image);
+  let out = html;
+  out = out.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${desc}$2`);
+  out = out.replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${title}$2`);
+  out = out.replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${desc}$2`);
+  out = out.replace(/(<meta\s+property="og:image"\s+content=")[^"]*(")/, `$1${image}$2`);
+  out = out.replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/, `$1${SITE_ORIGIN}${escapeHtml(meta.path)}$2`);
+  out = out.replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, `$1${title}$2`);
+  out = out.replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${desc}$2`);
+  out = out.replace(/(<meta\s+name="twitter:image"\s+content=")[^"]*(")/, `$1${image}$2`);
+  return out;
+}
+
+async function serveWithMeta(request, env, meta) {
+  const assetResponse = await env.ASSETS.fetch(request);
+  const html = await assetResponse.text();
+  const headers = new Headers(assetResponse.headers);
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    headers.set(key, value);
+  }
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  return new Response(injectMeta(html, meta), {
+    status: assetResponse.status,
+    statusText: assetResponse.statusText,
+    headers,
+  });
+}
+
+async function serveSitemap(env) {
+  const [services, projects] = await Promise.all([
+    env.DB.prepare("SELECT slug FROM services ORDER BY number ASC").all(),
+    env.DB.prepare("SELECT slug FROM projects ORDER BY number ASC").all(),
+  ]);
+  const paths = [
+    "/",
+    "/services",
+    ...((services.results || []).map((row) => `/services/${row.slug}`)),
+    "/blog",
+    ...((projects.results || []).map((row) => `/blog/${row.slug}`)),
+    "/contact",
+  ];
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    paths.map((p) => `  <url><loc>${SITE_ORIGIN}${p}</loc></url>`).join("\n") +
+    "\n</urlset>\n";
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+      ...SECURITY_HEADERS,
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -185,6 +265,46 @@ export default {
         return json({ error: "Not found" }, 404);
       } catch (err) {
         return json({ error: "Internal server error" }, 500);
+      }
+    }
+
+    if (pathname === "/sitemap.xml" && request.method === "GET") {
+      return serveSitemap(env);
+    }
+
+    // Per-page meta injection for detail pages (for crawlers that do not run JS)
+    if (request.method === "GET") {
+      const servicePage = pathname.match(/^\/services\/([^/]+)$/);
+      const blogPage = pathname.match(/^\/blog\/([^/]+)$/);
+
+      if (servicePage) {
+        const slug = decodeURIComponent(servicePage[1]);
+        const row = await env.DB.prepare("SELECT slug, name, summary, image_url FROM services WHERE slug = ? LIMIT 1")
+          .bind(slug)
+          .first();
+        if (row) {
+          return serveWithMeta(request, env, {
+            title: `${row.name} in Perth | NOVA Building Solutions`,
+            description: row.summary,
+            image: row.image_url,
+            path: pathname,
+          });
+        }
+      }
+
+      if (blogPage) {
+        const slug = decodeURIComponent(blogPage[1]);
+        const row = await env.DB.prepare("SELECT slug, title, suburb, excerpt, image_url FROM projects WHERE slug = ? LIMIT 1")
+          .bind(slug)
+          .first();
+        if (row) {
+          return serveWithMeta(request, env, {
+            title: `${row.title} — ${row.suburb} | NOVA Building Solutions`,
+            description: row.excerpt,
+            image: row.image_url,
+            path: pathname,
+          });
+        }
       }
     }
 

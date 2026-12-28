@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getGetProjectBySlugQueryKey, useGetProjectBySlug } from "@workspace/api-client-react";
 import type { ProjectPost } from "@workspace/api-client-react";
 import { asset, LoadError, SectionLabel } from "../components/Site";
+import { usePageMeta } from "../lib/seo";
 
 function projectPhoto(project: ProjectPost) {
   const text = `${project.suburb} ${project.title}`.toLowerCase();
@@ -15,6 +16,12 @@ export default function Project() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug ?? "";
   const query = useGetProjectBySlug(slug, { query: { enabled: !!slug, queryKey: getGetProjectBySlugQueryKey(slug) } });
+  const projectData = query.data;
+  usePageMeta(projectData ? {
+    title: `${projectData.title} — ${projectData.suburb}`,
+    description: projectData.excerpt,
+    image: projectPhoto(projectData),
+  } : {});
   if (query.isLoading) return <main className="wrap" style={{ padding: "80px 0" }}><div className="skeleton" style={{ height: 420 }}/><div className="skeleton skeleton-line" style={{ width: "65%", marginTop: 30 }}/><div className="skeleton skeleton-line" style={{ width: "42%" }}/></main>;
   if (query.isError || !query.data) return <main className="wrap" style={{ padding: "80px 0" }}><LoadError title="this project" retry={() => void query.refetch()}/><div style={{ marginTop: 20 }}><Link className="inline-link" href="/blog"><ArrowLeft size={14}/> Back to project stories</Link></div></main>;
   const project = query.data;

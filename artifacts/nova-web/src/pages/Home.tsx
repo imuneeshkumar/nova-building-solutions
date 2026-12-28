@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usePageMeta } from "../lib/seo";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Hammer, Phone, ShieldCheck } from "lucide-react";
@@ -41,6 +42,7 @@ const fadeUp = {
 };
 
 export default function Home() {
+  usePageMeta();
   const [filter, setFilter] = useState("All");
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);

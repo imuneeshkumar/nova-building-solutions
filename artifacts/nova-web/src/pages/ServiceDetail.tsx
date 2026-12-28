@@ -23,6 +23,7 @@ import {
   QuoteForm,
   SectionLabel,
 } from "../components/Site";
+import { faqJsonLd, serviceJsonLd, usePageMeta } from "../lib/seo";
 
 const imageForProject = (project: ProjectPost) => {
   const key = `${project.slug} ${project.title} ${project.suburb}`.toLowerCase();
@@ -63,6 +64,26 @@ export default function ServiceDetail() {
 
   const allServicesQuery = useListServices();
   const projectsQuery = useListProjects();
+
+  const serviceData = serviceQuery.data;
+  usePageMeta(serviceData ? {
+    title: `${serviceData.name} in Perth`,
+    description: serviceData.summary,
+    image: serviceData.imageUrl,
+    jsonLd: [
+      serviceJsonLd(serviceData.name, serviceData.summary, serviceData.subServices, serviceData.slug),
+      faqJsonLd([
+        {
+          q: `What does NOVA's ${serviceData.name} service include?`,
+          a: `${serviceData.name} covers ${serviceData.subServices.join(", ")} across Perth and Western Australia.`,
+        },
+        {
+          q: "How do I request a quote?",
+          a: "Call Yash on 0414 500 006 or Harsh on 0426 058 700, or submit the project enquiry form at novabuildingsolutions.com.au/contact.",
+        },
+      ]),
+    ],
+  } : {});
 
   if (serviceQuery.isLoading) {
     return (

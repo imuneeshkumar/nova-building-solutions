@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { usePageMeta } from "../lib/seo";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { useListProjects } from "@workspace/api-client-react";
@@ -13,6 +14,10 @@ const photo = (project: ProjectPost) => {
   return project.imageUrl || asset("perth-hero.jpg");
 };
 export default function Blog() {
+  usePageMeta({
+    title: "Project Blog — Perth Renovation & Building Stories",
+    description: "A closer look at NOVA projects across Perth: the decisions, details and transformations from first measure to final finish.",
+  });
   const query = useListProjects();
   const [trade, setTrade] = useState("All projects");
   const trades = useMemo(() => Array.from(new Set((query.data ?? []).flatMap((project: ProjectPost) => project.tradesUsed))), [query.data]);
