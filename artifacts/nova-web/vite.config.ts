@@ -72,6 +72,21 @@ export default defineConfig({
     fs: {
       strict: true,
     },
+    // Outside Replit there is no local Express API; proxy /api to the live
+    // production Worker so the site renders with real data in dev.
+    // Set API_PROXY_TARGET to point somewhere else (e.g. a local api-server).
+    ...(process.env.API_PROXY_TARGET === 'disabled'
+      ? {}
+      : {
+          proxy: {
+            '/api': {
+              target:
+                process.env.API_PROXY_TARGET ||
+                'https://www.novabuildingsolutions.com.au',
+              changeOrigin: true,
+            },
+          },
+        }),
   },
   preview: {
     port,
