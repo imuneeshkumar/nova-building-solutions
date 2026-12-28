@@ -1,0 +1,106 @@
+# NOVA Building Solutions: project handover for Hermes Agent
+Prepared 28 December 2026 (Australia/Perth). Contains no passwords or tokens.
+
+## 0. Read first
+1. **Urgent, before anything else:** review access control on every API route that reads stored customer data, in both the Worker and the Express API. Ask the owner for the details, and for permission to publish the fix.
+2. **No enquiry notifications:** submissions are only saved to the D1 `enquiries` table. Nobody is emailed. Until this exists, check the table regularly.
+3. **The live site is behind the code** (section 5).
+4. **Never publish to Cloudflare without the owner's explicit instruction.**
+5. The GitHub repository is **public**. Never commit secrets or customer data.
+
+## 1. Client and owner preferences
+- Business: NOVA BUILDING SOLUTIONS PTY LTD, ACN 702 355 833, Perth, Western Australia. Residential building, renovation and landscaping.
+- Domain: www.novabuildingsolutions.com.au
+- Contacts: Yash 0414 500 006, Harsh 0426 058 700, info@novabuildingsolutions.com.au. Show Yash and Harsh equally.
+- Footer's last line, centred: "This website is designed and maintained by Midland Computers", linking to https://www.midlandcomputers.com.au in a new window.
+- After every update: push to GitHub and give the update commands.
+- Fonts: the saved preference says Helvetica everywhere. The later request was to avoid Arial and use other fonts, so the site now uses Plus Jakarta Sans with DM Sans as fallback (Windows shows Arial for Helvetica).
+- Style: "Warm Limestone After Dark". Dark is the default, light mode must stay, and it must work on iPhone, Android and tablets.
+
+## 2. Code
+- Repository: https://github.com/imuneeshkumar/nova-building-solutions (branch `main`)
+- pnpm workspace, Node 24, TypeScript. Use pnpm only.
+
+| Path | Contents |
+|---|---|
+| `artifacts/nova-web` | React + Vite site. Pages in `src/pages`, header/footer/quote form in `src/components/Site.tsx`, styles in `src/index.css`, images in `public/images` |
+| `artifacts/api-server` | Express 5 API for Replit development; seed data in `src/lib/seed.ts` |
+| `lib/db` | Drizzle + PostgreSQL schema (development) |
+| `lib/api-spec/openapi.yaml` | API contract; generates `lib/api-client-react` and `lib/api-zod` |
+| `cloudflare/` | Production Worker (`worker.js`) and `wrangler.jsonc` |
+| `artifacts/mockup-sandbox` | Design mockups only, not part of the site |
+| `exports/social-media` | Social images; rebuild with `bash exports/social-media/make.sh` |
+
+Routes: `/`, `/services`, `/services/:slug` (10 trades), `/blog`, `/blog/:slug`, `/contact`.
+API: `/api/healthz`, `/api/services[/:slug]`, `/api/projects[/:slug]`, `/api/enquiries` (GET, POST).
+
+**The API exists twice.** Express serves development and `cloudflare/worker.js` (hand-written) serves production. Change both.
+
+## 3. Run and check
+```bash
+pnpm install
+pnpm run typecheck
+pnpm --filter @workspace/api-spec run codegen   # after editing openapi.yaml
+pnpm --filter @workspace/db run push            # development database only
+pnpm --filter @workspace/api-server run dev     # needs DATABASE_URL and PORT
+PORT=18228 BASE_PATH=/ pnpm --filter @workspace/nova-web run dev
+```
+On Replit, the configured workflows run these, and `/api` is routed to the API server. Outside Replit, the Vite config has no `/api` proxy, so you must add one. There is no automated test suite. `replit.md` is still a template.
+
+## 4. Production (Cloudflare)
+| Item | Value |
+|---|---|
+| Account | Muneesh Kumar, `2c440c210b9c074b6fc78bd87125176b` |
+| Zone | novabuildingsolutions.com.au, `7d2be90065b743b474c46d99ac0dc005` |
+| Worker | `nova-building-solutions` (static assets + `/api/*`, SPA fallback) |
+| D1 database | `nova-building-solutions-db`, `67b59b7c-d420-4a50-8d23-3243daa30b4f`, Oceania |
+| Bindings | `DB` (D1), `ASSETS` |
+| Custom domains | apex and www |
+
+- D1 on 28 Dec: 10 services, 4 projects.
+- D1 is separate from the development database. It was created and seeded by one-off API calls, and no migration or D1 seed file is in the repository. Back it up first:
+  `npx wrangler d1 export nova-building-solutions-db --remote --output nova-d1.sql --config cloudflare/wrangler.jsonc`
+  Keep that file out of Git; it can contain customer details.
+- D1 columns are snake_case. `sub_services` and `trades_used` are JSON text; `featured` is 0 or 1.
+- DNS also has Google Workspace mail records (MX, DKIM, TXT) and DMARC. Do not remove them. Mail delivery was not tested.
+- The earlier apex and www A records (103.42.108.46) were deleted when the Worker domains were attached.
+
+## 5. Publishing and current state
+Only with the owner's approval:
+```bash
+git pull origin main
+pnpm install
+PORT=18228 BASE_PATH=/ pnpm --filter @workspace/nova-web run build
+npx wrangler deploy --config cloudflare/wrangler.jsonc
+```
+**The Wrangler route is untested.** The one deployment so far was made through the Cloudflare API from Replit. Hermes needs its own Cloudflare access (`wrangler login` or a scoped API token for Workers and D1) and its own GitHub access. The Replit connections do not transfer. Store tokens in Hermes's secret store.
+
+The live site is the first deployment. **Not yet published:**
+- 5-image auto-scrolling hero with mobile swipe fix
+- New fonts
+- Larger footer company/ACN text
+- Larger contact phone numbers
+
+After publishing, check the home page on a phone, `/blog`, a service page, `/api/healthz` and one test enquiry (then delete it).
+
+## 6. Open work
+1. API access-control review (urgent, section 0).
+2. Add email notification for new enquiries.
+3. Publish the unpublished changes, when approved.
+4. Favicon: the uploaded file was empty (0 bytes). Ask for it again. The site still uses the placeholder `favicon.svg`.
+5. Project Blog redesign: three mockups exist in `artifacts/mockup-sandbox/src/components/mockups/nova-blog/` (Editorial Magazine, Architectural Portfolio, Split Case Dossier). The owner has not chosen.
+6. Blog stories (Applecross, Cottesloe, Subiaco, Claremont) were written as sample content. Confirm they are real jobs, or replace or remove them.
+7. Website photos are not confirmed NOVA jobs (at least the bathroom is AI-generated). Get real photos.
+8. No sitemap: `/sitemap.xml` returns the app's HTML.
+9. Optional, discussed only: password-protected blog admin with R2 photo uploads.
+
+## 7. Credentials for Hermes
+No secret values are in this file. Create new ones for Hermes and put them in its secret store, not in this file or Git.
+
+| Needed for | What to create |
+|---|---|
+| Code | GitHub fine-grained token for `imuneeshkumar/nova-building-solutions` only, with Contents read and write (github.com, Settings, Developer settings) |
+| Publishing and database | Cloudflare API token from the "Edit Cloudflare Workers" template, plus Account D1 Edit, limited to this account and zone (dash.cloudflare.com, My Profile, API Tokens). Set it as `CLOUDFLARE_API_TOKEN`, with `CLOUDFLARE_ACCOUNT_ID` from section 4 |
+| Local development only | `DATABASE_URL` for Hermes's own PostgreSQL database, and `PORT` |
+
+The website needs no other secrets. The Replit project has a `SESSION_SECRET`, but no API or Worker code reads it.
