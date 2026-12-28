@@ -37,6 +37,7 @@ API: `/api/healthz`, `/api/services[/:slug]`, `/api/projects[/:slug]`, `/api/enq
 **The API exists twice.** Express serves development and `cloudflare/worker.js` (hand-written) serves production. Change both.
 
 ## 3. Run and check
+**Works on Windows too (laptop Hermes, 28 Dec 2026):** win32-x64 platform binaries are allowed in `pnpm-workspace.yaml` overrides; `pnpm install && pnpm run typecheck` and the nova-web production build all pass on Windows 11 with pnpm 12. GitHub access on the laptop is the `gh` CLI (account imuneeshkumar).
 ```bash
 pnpm install
 pnpm run typecheck
