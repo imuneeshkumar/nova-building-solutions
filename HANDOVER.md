@@ -90,6 +90,8 @@ After publishing, check the home page on a phone, `/blog`, a service page, `/api
 6. Website photos are not confirmed NOVA jobs (at least the bathroom is AI-generated). Get real photos.
 7. No sitemap: `/sitemap.xml` returns the app's HTML.
 8. Optional, discussed only: password-protected blog admin with R2 photo uploads.
+9. Google Business Profile link (footer + mobile drawer, like Facebook/Instagram) once Google finishes verification — Instagram (@novabuildingperth) went live 28 Dec.
+10. Facebook advertising action plan agreed 28 Dec (not yet built): enquiry email notifications, privacy page, honeypot, /thank-you page, Meta Pixel + Conversions API via the Worker, UTM capture, per-service ad sets deep-linking to /contact?service=…
 
 ## 6a. Security state (28 Dec 2026)
 - Zone: Always Use HTTPS **on**, min TLS **1.2**; HTTP now redirects to HTTPS.
