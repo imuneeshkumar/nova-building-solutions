@@ -74,13 +74,10 @@ pnpm install
 PORT=18228 BASE_PATH=/ pnpm --filter @workspace/nova-web run build
 npx wrangler deploy --config cloudflare/wrangler.jsonc
 ```
-**The Wrangler route is untested.** The one deployment so far was made through the Cloudflare API from Replit. Hermes needs its own Cloudflare access (`wrangler login` or a scoped API token for Workers and D1) and its own GitHub access. The Replit connections do not transfer. Store tokens in Hermes's secret store.
+**The Wrangler route is TESTED and working (28 Dec 2026, laptop Hermes):** `pnpm dlx wrangler login` OAuth completed on the laptop (Workers/D1/Pages scopes), deploys succeed. `workers_dev: false` is set in wrangler.jsonc so deploys do not expose a duplicate *.workers.dev URL. D1 read/write via `pnpm dlx wrangler d1 execute ... --remote` also verified. The cloudflare_mcp connector in Hermes remains as an API fallback. **Replit is no longer needed for anything.**
+A D1 backup exists at `Documents\nova-d1-backup-2026-12-28.sql` (outside Git — contains customer PII).
 
-The live site's pages are from the first deployment (the Worker has since had the enquiries fix). **Not yet published:**
-- 5-image auto-scrolling hero with mobile swipe fix
-- New fonts
-- Larger footer company/ACN text
-- Larger contact phone numbers
+The live site is current with repo commit `513dc35` (deployed 28 Dec 2026, laptop Hermes, version `faff0528`, with the owner's explicit approval). That deploy published everything previously listed as pending: the 5-image auto-scrolling hero, the new fonts (Plus Jakarta Sans + DM Sans), the larger footer company/ACN text, the larger contact phone numbers, and the footer Facebook link.
 
 After publishing, check the home page on a phone, `/blog`, a service page, `/api/healthz` and one test enquiry (then delete it).
 
