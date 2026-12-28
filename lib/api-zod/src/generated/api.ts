@@ -106,24 +106,6 @@ export const GetProjectBySlugResponse = zod.object({
 
 
 /**
- * @summary List submitted quote enquiries
- */
-export const ListEnquiriesResponseItem = zod.object({
-  "id": zod.int(),
-  "referenceCode": zod.string(),
-  "name": zod.string(),
-  "phone": zod.string(),
-  "email": zod.string().nullable(),
-  "suburb": zod.string(),
-  "serviceNeeded": zod.string(),
-  "details": zod.string(),
-  "status": zod.string(),
-  "createdAt": zod.string()
-})
-export const ListEnquiriesResponse = zod.array(ListEnquiriesResponseItem)
-
-
-/**
  * @summary Submit a new quote enquiry
  */
 export const createEnquiryBodyNameMin = 2;

@@ -2,7 +2,7 @@
 Prepared 28 December 2026 (Australia/Perth). Contains no passwords or tokens.
 
 ## 0. Read first
-1. **Urgent, before anything else:** review access control on every API route that reads stored customer data, in both the Worker and the Express API. Ask the owner for the details, and for permission to publish the fix.
+1. **Customer data:** the public list of enquiries was removed on 28 December 2026. Do not add any route that returns enquiries without authentication. Read them from D1 instead.
 2. **No enquiry notifications:** submissions are only saved to the D1 `enquiries` table. Nobody is emailed. Until this exists, check the table regularly.
 3. **The live site is behind the code** (section 5).
 4. **Never publish to Cloudflare without the owner's explicit instruction.**
@@ -32,7 +32,7 @@ Prepared 28 December 2026 (Australia/Perth). Contains no passwords or tokens.
 | `exports/social-media` | Social images; rebuild with `bash exports/social-media/make.sh` |
 
 Routes: `/`, `/services`, `/services/:slug` (10 trades), `/blog`, `/blog/:slug`, `/contact`.
-API: `/api/healthz`, `/api/services[/:slug]`, `/api/projects[/:slug]`, `/api/enquiries` (GET, POST).
+API: `/api/healthz`, `/api/services[/:slug]`, `/api/projects[/:slug]`, `/api/enquiries` (POST only).
 
 **The API exists twice.** Express serves development and `cloudflare/worker.js` (hand-written) serves production. Change both.
 
@@ -75,7 +75,7 @@ npx wrangler deploy --config cloudflare/wrangler.jsonc
 ```
 **The Wrangler route is untested.** The one deployment so far was made through the Cloudflare API from Replit. Hermes needs its own Cloudflare access (`wrangler login` or a scoped API token for Workers and D1) and its own GitHub access. The Replit connections do not transfer. Store tokens in Hermes's secret store.
 
-The live site is the first deployment. **Not yet published:**
+The live site's pages are from the first deployment (the Worker has since had the enquiries fix). **Not yet published:**
 - 5-image auto-scrolling hero with mobile swipe fix
 - New fonts
 - Larger footer company/ACN text
@@ -84,15 +84,14 @@ The live site is the first deployment. **Not yet published:**
 After publishing, check the home page on a phone, `/blog`, a service page, `/api/healthz` and one test enquiry (then delete it).
 
 ## 6. Open work
-1. API access-control review (urgent, section 0).
-2. Add email notification for new enquiries.
-3. Publish the unpublished changes, when approved.
-4. Favicon: the uploaded file was empty (0 bytes). Ask for it again. The site still uses the placeholder `favicon.svg`.
-5. Project Blog redesign: three mockups exist in `artifacts/mockup-sandbox/src/components/mockups/nova-blog/` (Editorial Magazine, Architectural Portfolio, Split Case Dossier). The owner has not chosen.
-6. Blog stories (Applecross, Cottesloe, Subiaco, Claremont) were written as sample content. Confirm they are real jobs, or replace or remove them.
-7. Website photos are not confirmed NOVA jobs (at least the bathroom is AI-generated). Get real photos.
-8. No sitemap: `/sitemap.xml` returns the app's HTML.
-9. Optional, discussed only: password-protected blog admin with R2 photo uploads.
+1. Add email notification for new enquiries.
+2. Publish the unpublished changes, when approved.
+3. Favicon: the uploaded file was empty (0 bytes). Ask for it again. The site still uses the placeholder `favicon.svg`.
+4. Project Blog redesign: three mockups exist in `artifacts/mockup-sandbox/src/components/mockups/nova-blog/` (Editorial Magazine, Architectural Portfolio, Split Case Dossier). The owner has not chosen.
+5. Blog stories (Applecross, Cottesloe, Subiaco, Claremont) were written as sample content. Confirm they are real jobs, or replace or remove them.
+6. Website photos are not confirmed NOVA jobs (at least the bathroom is AI-generated). Get real photos.
+7. No sitemap: `/sitemap.xml` returns the app's HTML.
+8. Optional, discussed only: password-protected blog admin with R2 photo uploads.
 
 ## 7. Credentials for Hermes
 No secret values are in this file. Create new ones for Hermes and put them in its secret store, not in this file or Git.

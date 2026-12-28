@@ -126,13 +126,6 @@ export default {
           return json(mapProject(row));
         }
 
-        if (pathname === "/api/enquiries" && request.method === "GET") {
-          const { results } = await env.DB.prepare(
-            "SELECT * FROM enquiries ORDER BY id DESC LIMIT 50",
-          ).all();
-          return json((results || []).map(mapEnquiry));
-        }
-
         if (pathname === "/api/enquiries" && request.method === "POST") {
           const body = await request.json().catch(() => null);
           if (!body || typeof body !== "object") {

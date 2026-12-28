@@ -125,19 +125,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
   /enquiries:
-    get:
-      operationId: listEnquiries
-      tags: [enquiries]
-      summary: List submitted quote enquiries
-      responses:
-        "200":
-          description: List of enquiries
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Enquiry"
     post:
       operationId: createEnquiry
       tags: [enquiries]
