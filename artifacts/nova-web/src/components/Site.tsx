@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Facebook, Instagram, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, Facebook, Instagram, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { useCreateEnquiry, useListServices } from "@workspace/api-client-react";
 import type { Enquiry, EnquiryInput, ServiceTrade } from "@workspace/api-client-react";
 
@@ -329,13 +329,38 @@ export function Header({ dark, toggle }: { dark: boolean; toggle: () => void }) 
 }
 
 export function Footer({ dark }: { dark: boolean }) {
-  return <footer className="footer"><div className="wrap footrow">
-    <Link href="/" aria-label="NOVA homepage"><img className="footlogo" src={asset("nova-logo-dark-transparent.png")} alt="NOVA Building Solutions" /></Link>
-    <span>NOVA BUILDING SOLUTIONS PTY LTD · ACN: 702 355 833</span>
-    <div className="footlinks"><Link href="/services">Services</Link><Link href="/blog">Project Blog</Link><Link href="/contact">Contact</Link><a href="mailto:info@novabuildingsolutions.com.au">Email NOVA</a><a href="https://www.facebook.com/NOVABuildingSolutionsPerth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Facebook" data-testid="link-facebook"><Facebook size={14} aria-hidden /> Facebook</a><a href="https://www.instagram.com/novabuildingperth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Instagram" data-testid="link-instagram"><Instagram size={14} aria-hidden /> Instagram</a></div>
-    <a className="backtop" href="#top" aria-label="Back to top" data-testid="link-back-to-top"><ArrowUpRight size={16} /></a>
+  return <footer className="footer">
+    <div className="wrap foot-grid">
+      <div className="foot-brand">
+        <Link href="/" aria-label="NOVA homepage"><img className="footlogo" src={asset("nova-logo-dark-transparent.png")} alt="NOVA Building Solutions" /></Link>
+        <p className="foot-desc">Complete residential building, renovation and landscaping across Perth &amp; Western Australia.</p>
+        <div className="foot-social">
+          <a href="https://www.facebook.com/NOVABuildingSolutionsPerth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Facebook" data-testid="link-facebook"><Facebook size={17} aria-hidden /></a>
+          <a href="https://www.instagram.com/novabuildingperth" target="_blank" rel="noopener noreferrer" aria-label="NOVA Building Solutions on Instagram" data-testid="link-instagram"><Instagram size={17} aria-hidden /></a>
+        </div>
+      </div>
+      <nav className="foot-col" aria-label="Site footer">
+        <h4>Explore</h4>
+        <Link href="/services">Services</Link>
+        <Link href="/blog">Project Blog</Link>
+        <Link href="/contact">Contact</Link>
+        <Link href="/contact" className="foot-quote">Request a quote <ArrowRight size={13} aria-hidden /></Link>
+      </nav>
+      <div className="foot-col">
+        <h4>Talk to our team</h4>
+        <a href="tel:0414500006">Yash · <span>0414 500 006</span></a>
+        <a href="tel:0426058700">Harsh · <span>0426 058 700</span></a>
+        <a href="mailto:info@novabuildingsolutions.com.au">info@novabuildingsolutions.com.au</a>
+        <span className="foot-note">Perth &amp; Western Australia</span>
+      </div>
+    </div>
+    <div className="wrap foot-bottom">
+      <span className="foot-company">NOVA BUILDING SOLUTIONS PTY LTD · <span className="nobr">ACN: 702 355 833</span></span>
+      <a className="backtop" href="#top" aria-label="Back to top" data-testid="link-back-to-top"><ArrowUp size={16} /></a>
+    </div>
+    <div className="wrap footcredit">This website is designed and maintained by <a href="https://www.midlandcomputers.com.au" target="_blank" rel="noopener noreferrer">Midland&nbsp;Computers</a></div>
     <span className="sr-only">{dark ? "Dark" : "Light"} theme</span>
-  </div><div className="wrap footcredit">This website is designed and maintained by <a href="https://www.midlandcomputers.com.au" target="_blank" rel="noopener noreferrer">Midland Computers</a></div></footer>;
+  </footer>;
 }
 
 export function PageFrame({ children, dark, toggle }: { children: ReactNode; dark: boolean; toggle: () => void }) {
